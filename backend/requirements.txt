@@ -1,0 +1,21 @@
+# CPU inference. DGL's own wheel site (data.dgl.ai) was down on 2026-12-08, so
+# this uses PyPI's dgl 2.1.0, which supports torch <= 2.2.1. Verified: loads the
+# torch 2.4-trained model and matches training-time predictions (98% on 300 pairs).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.1
+torchdata==0.7.1
+dgl==2.1.0
+numpy<2
+scipy<1.14
+pandas<2.3
+scikit-learn<1.6
+setuptools<70
+networkx
+lmdb
+tqdm
+pyyaml
+pydantic
+psutil
+requests
+fastapi
+uvicorn[standard]

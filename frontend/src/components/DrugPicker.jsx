@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from 'react'
+import { searchDrugs } from '../api'
+
+export const drugLabel = (d) =>
+  d.nlem_name && d.nlem_name.toLowerCase() !== d.name.toLowerCase()
+    ? `${d.nlem_name} (${d.name})`
+    : d.name
+
+export default function DrugPicker({ selected, onAdd, onRemove, max }) {
+  const [query, setQuery] = useState('')
+  const [options, setOptions] = useState([])
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const boxRef = useRef(null)
+  const full = selected.length >= max
+
+  useEffect(() => {
+    if (!query.trim()) { setOptions([]); return }
+    const id = setTimeout(() => {
+      searchDrugs(query)
+        .then((list) => {
+          const chosen = new Set(selected.map((d) => d.node_id))
+          setOptions(list.filter((d) => !chosen.has(d.node_id)))
+          setActive(0)
+          setOpen(true)
+        })
+        .catch(() => setOptions([]))
+    }, 150)
+    return () => clearTimeout(id)
+  }, [query, selected])
+
+  useEffect(() => {
+    const close = (e) => { if (!boxRef.current?.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
+
+  const choose = (d) => {
+    onAdd(d)
+    setQuery('')
+    setOptions([])
+    setOpen(false)
+  }
+
+  const onKey = (e) => {
+    if (!open || !options.length) return
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % options.length) }
+    if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + options.length) % options.length) }
+    if (e.key === 'Enter') { e.preventDefault(); choose(options[active]) }
+    if (e.key === 'Escape') setOpen(false)
+  }
+
+  return (
+    <div className="picker" ref={boxRef}>
+      <label className="picker-label" htmlFor="drug-search">
+        Medicines <span className="muted">({selected.length}/{max})</span>
+      </label>
+
+      <div className="chips">
+        {selected.map((d) => (
+          <span key={d.node_id} className="chip">
+            {d.nlem && <span className="flag" title="In Nepal's NLEM 2021">NLEM</span>}
+            {drugLabel(d)}
+            <button aria-label={`Remove ${d.name}`} onClick={() => onRemove(d.node_id)}>×</button>
+          </span>
+        ))}
+      </div>
+
+      <div className="search">
+        <input
+          id="drug-search"
+          type="text"
+          autoComplete="off"
+          placeholder={full ? `Maximum ${max} medicines` : 'Type a medicine, e.g. Paracetamol, Warfarin…'}
+          value={query}
+          disabled={full}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => options.length && setOpen(true)}
+          onKeyDown={onKey}
+        />
+        {open && (
+          <ul className="options" role="listbox">
+            {options.length === 0 && <li className="empty">No matching medicine in the graph</li>}
+            {options.map((d, i) => (
+              <li
+                key={d.node_id}
+                role="option"
+                aria-selected={i === active}
+                className={i === active ? 'active' : ''}
+                onMouseEnter={() => setActive(i)}
+                onMouseDown={(e) => { e.preventDefault(); choose(d) }}
+              >
+                <span>{drugLabel(d)}</span>
+                <span className="opt-meta">
+                  {d.nlem && <span className="flag">NLEM</span>}
+                  <span className="muted">{d.drugbank_id}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}

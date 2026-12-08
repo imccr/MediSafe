@@ -1,28 +1,18 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.egg-info/
-dist/
-build/
-.env
-venv/
 .venv/
+venv/
+.env
 
-# Model checkpoints (large binary files)
-experiments/
+# Node
+node_modules/
+dist/
+
+# Model files live in ../knowddi-kg-builder, never here
 *.pth
 
-# LMDB databases (generated during training)
-data/drugbank/digraph_hop_*/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# IDE
+# IDE / OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
-Thumbs.db
