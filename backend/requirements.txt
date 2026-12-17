@@ -6,6 +6,7 @@ torch==2.2.1
 torchdata==0.7.1
 dgl==2.1.0
 numpy<2
+xgboost
 scipy<1.14
 pandas<2.3
 scikit-learn<1.6

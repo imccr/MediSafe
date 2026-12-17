@@ -3,8 +3,8 @@ Polypharmacy checker: every pair of the chosen drugs -> GNN interaction type +
 confidence -> severity -> ranked list.
 """
 
-import csv
 import itertools
+import json
 import time
 
 import numpy as np
@@ -16,16 +16,10 @@ TOP_K = 3
 
 
 def load_relations():
-    """rel_id (0-85) -> description template with #Drug1 / #Drug2.
-    id2rel.txt column 1 is 1-based; the dataset labels are 0-85."""
-    rel = {}
-    with open(config.ID2REL, encoding="utf-8") as f:
-        reader = csv.reader(f)
-        next(reader)
-        for row in reader:
-            if len(row) >= 2:
-                rel[int(row[0]) - 1] = row[1].strip()
-    return rel
+    """Load the relation-ID map generated from the trained checkpoint."""
+    with open(config.RELATION_NAMES, encoding="utf-8") as f:
+        relations = json.load(f)
+    return {int(rel_id): description.strip() for rel_id, description in relations.items()}
 
 
 def load_known_pairs():
@@ -50,10 +44,28 @@ class InteractionChecker:
         self.severity = severity
         self.relations = load_relations()
         self.known = load_known_pairs()
+        if predictor:
+            missing = set(range(predictor.num_rels)) - self.relations.keys()
+            if missing:
+                raise ValueError(
+                    f"Relation map is missing model relation IDs: {sorted(missing)}"
+                )
 
     def _describe(self, rel_id, head, tail):
         return fill(self.relations.get(rel_id, f"Interaction type {rel_id}"),
                     self.catalog.get(head)["name"], self.catalog.get(tail)["name"])
+
+    def _severity_only(self, a, b):
+        level, sev_prob = self.severity.predict(None, a, b)
+        return {
+            "drug_a": self.catalog.public(self.catalog.get(a)),
+            "drug_b": self.catalog.public(self.catalog.get(b)),
+            "significant": True,
+            "prediction": {"rel_id": None, "confidence": None,
+                           "description": "Interaction type unavailable: the interaction model is not loaded."},
+            "alternatives": [], "known": None, "known_matches_prediction": False,
+            "severity": {"level": level, "probability": sev_prob},
+        }
 
     def check(self, node_ids):
         t0 = time.time()
@@ -61,11 +73,15 @@ class InteractionChecker:
 
         # The model is directional (head acts on tail), so score both orders
         # of every pair in one batch and keep the more confident one.
-        ordered = [p for a, b in pairs for p in ((a, b), (b, a))]
-        probs = self.predictor.predict_ids(ordered)
+        if self.predictor:
+            ordered = [p for a, b in pairs for p in ((a, b), (b, a))]
+            probs = self.predictor.predict_ids(ordered)
 
         results = []
         for i, (a, b) in enumerate(pairs):
+            if not self.predictor:
+                results.append(self._severity_only(a, b))
+                continue
             p_ab, p_ba = probs[2 * i], probs[2 * i + 1]
             if p_ab.max() >= p_ba.max():
                 head, tail, p = a, b, p_ab
@@ -106,11 +122,12 @@ class InteractionChecker:
         # Significant first, then most severe, then most confident.
         results.sort(key=lambda r: (not r["significant"],
                                     LEVELS.index(r["severity"]["level"]),
-                                    -r["prediction"]["confidence"]))
+                                    -(r["prediction"]["confidence"] or 0)))
         return {
             "results": results,
             "num_pairs": len(pairs),
             "threshold": config.CONFIDENCE_THRESHOLD,
             "severity_model_loaded": self.severity.loaded,
+            "interaction_model_loaded": self.predictor is not None,
             "elapsed_s": round(time.time() - t0, 2),
         }

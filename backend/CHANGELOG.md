@@ -1,0 +1,26 @@
+# Backend changelog
+
+## 2026-12-17
+
+- Added `GET /api/drugs/nlem` for all 320 NLEM-to-DrugBank mappings, including entries without a node in the current graph.
+- Existing integration status recorded for the next backend phase: the severity hook returns `Unknown`; the confidence threshold is still a placeholder; the configured GNN checkpoint must be present and compatible before inference can be verified.
+- Renamed the supplied XGBoost severity artifact to `models/ddi_severity_xgboost.json`; confirmed classes 0/1/2 map to Major/Moderate/Minor. Prediction integration is pending the exact 1,813-feature training pipeline.
+
+## 2026-12-17 (severity integration)
+
+- Implemented `SeverityModel` in `severity.py` using the supplied XGBoost model: ChemBERTa + TxGNN embeddings (category/PK/PD left NaN, as in the reference `predict.py`), both drug orders averaged, DDInter IDs matched from graph drug names.
+- Class order is alphabetical (0=Major, 1=Minor, 2=Moderate) per the notebook's `LabelEncoder`; this supersedes the earlier assumed order.
+- Drugs without a name match or embedding report `Unknown`; if `xgboost` or the model files are missing, the API still starts with severity `Unknown`.
+- Added `xgboost` to requirements and moved `chem_dict.pkl`, `txgnn_dict.pkl`, `drugname_to_ids.pkl` into `models/`; kept the training notebook and `predict.py` in `notebooks/`. Smoke-tested in `backend/.venv` (Python 3.12.3, xgboost 3.4.1): model loads in ~7 s; 268 of 297 in-graph NLEM drugs and 1,204 of 1,744 graph drugs match DDInter; not yet checked against the notebook metrics.
+
+## 2026-12-17 (severity-only mode)
+
+- Added opt-in `MEDISAFE_SEVERITY_ONLY=1`: starts without the GNN checkpoint (torch/dgl are imported lazily) and returns severity per pair, with `interaction_model_loaded: false`, `prediction.confidence: null`, and no interaction type.
+- Verified live through the Vite proxy: simvastatin + amiodarone shows Major.
+- Run: `MEDISAFE_SEVERITY_ONLY=1 .venv/bin/uvicorn main:app --port 8000` from `backend/`.
+
+## 2026-12-17 (checkpoint handoff)
+
+- Switched interaction descriptions to the verified `results/graphs/relation_names.json` generated for the trained model; rejects incomplete maps when loading full mode.
+- Added a clear missing-checkpoint startup error and exposed full/severity-only mode plus interaction-model availability through `/api/health`.
+- Added configurable CORS origins and documented the model path, environment, startup, validation, and DDInter-data limitations.

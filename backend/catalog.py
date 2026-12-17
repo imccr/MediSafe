@@ -26,10 +26,13 @@ class DrugCatalog:
                 synonyms[row["drugbank_id"]] = [s for s in row["synonyms"].split("|") if s]
 
         nlem = {}                                        # DrugBank ID -> NLEM name
+        nlem_entries = []
         for path in config.NLEM_FILES:
             with open(path) as f:
                 for nlem_name, info in json.load(f).items():
-                    nlem[info["drugbank_id"]] = nlem_name
+                    db_id = info["drugbank_id"]
+                    nlem[db_id] = nlem_name
+                    nlem_entries.append((nlem_name, db_id))
 
         self.drugs = {}                                  # node ID -> drug dict
         for db_id, node_id in node2id.items():
@@ -44,6 +47,20 @@ class DrugCatalog:
                 "_search": [s.lower() for s in
                             [name, nlem_name or ""] + synonyms.get(db_id, []) if s],
             }
+
+        by_db_id = {d["drugbank_id"]: d for d in self.drugs.values()}
+        self.nlem_entries = []
+        for nlem_name, db_id in nlem_entries:
+            drug = by_db_id.get(db_id)
+            entry = self.public(drug) if drug else {
+                "node_id": None,
+                "drugbank_id": db_id,
+                "name": names.get(db_id, db_id),
+                "nlem_name": nlem_name.title(),
+                "nlem": True,
+            }
+            entry["nlem_name"] = nlem_name.title()
+            self.nlem_entries.append(entry)
 
     @staticmethod
     def public(d):
@@ -69,3 +86,9 @@ class DrugCatalog:
             hits.append((not d["nlem"], rank, d["name"].lower(), d))
         hits.sort(key=lambda h: h[:3])
         return [self.public(h[3]) for h in hits[:limit]]
+
+    def nlem_drugs(self):
+        return sorted(
+            (self.public(d) for d in self.nlem_entries),
+            key=lambda d: (d["nlem_name"].casefold(), d["name"].casefold()),
+        )
