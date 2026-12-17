@@ -51,33 +51,27 @@ export default function DrugPicker({ selected, onAdd, onRemove, max }) {
   }
 
   return (
-    <div className="picker" ref={boxRef}>
-      <label className="picker-label" htmlFor="drug-search">
-        Medicines <span className="muted">({selected.length}/{max})</span>
-      </label>
-
-      <div className="chips">
-        {selected.map((d) => (
-          <span key={d.node_id} className="chip">
-            {d.nlem && <span className="flag" title="In Nepal's NLEM 2021">NLEM</span>}
-            {drugLabel(d)}
-            <button aria-label={`Remove ${d.name}`} onClick={() => onRemove(d.node_id)}>×</button>
-          </span>
-        ))}
-      </div>
+    <div ref={boxRef}>
+      <label className="field-label" htmlFor="drug-search">Medicine name (generic or brand)</label>
 
       <div className="search">
-        <input
-          id="drug-search"
-          type="text"
-          autoComplete="off"
-          placeholder={full ? `Maximum ${max} medicines` : 'Type a medicine, e.g. Paracetamol, Warfarin…'}
-          value={query}
-          disabled={full}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => options.length && setOpen(true)}
-          onKeyDown={onKey}
-        />
+        <div className={`search-box${full ? ' full' : ''}`}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5763" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="drug-search"
+            type="text"
+            autoComplete="off"
+            placeholder={full ? `Maximum ${max} medicines` : 'Type a medicine, e.g. Paracetamol, Warfarin…'}
+            value={query}
+            disabled={full}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => options.length && setOpen(true)}
+            onKeyDown={onKey}
+          />
+          <span className="hint">Enter to add</span>
+        </div>
         {open && (
           <ul className="options" role="listbox">
             {options.length === 0 && <li className="empty">No matching medicine in the graph</li>}
@@ -92,7 +86,7 @@ export default function DrugPicker({ selected, onAdd, onRemove, max }) {
               >
                 <span>{drugLabel(d)}</span>
                 <span className="opt-meta">
-                  {d.nlem && <span className="flag">NLEM</span>}
+                  {d.nlem ? <span className="flag">NLEM</span> : <span>DrugBank</span>}
                   <span className="muted">{d.drugbank_id}</span>
                 </span>
               </li>
@@ -100,6 +94,23 @@ export default function DrugPicker({ selected, onAdd, onRemove, max }) {
           </ul>
         )}
       </div>
+
+      {selected.length > 0 && (
+        <>
+          <p className="added-label">Added ({selected.length}/{max})</p>
+          <div className="chips">
+            {selected.map((d) => (
+              <span key={d.node_id} className="chip">
+                {d.nlem && <span className="flag">NLEM</span>}
+                {drugLabel(d)}
+                <button aria-label={`Remove ${d.name}`} onClick={() => onRemove(d.node_id)}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3D4B57" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </span>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

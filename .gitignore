@@ -12,6 +12,12 @@ dist/
 # Model files live in ../knowddi-kg-builder, never here
 *.pth
 
+# Design mockup zips
+*.zip
+
+# Claude project notes
+CLAUDE.md
+
 # IDE / OS
 .vscode/
 .idea/
