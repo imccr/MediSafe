@@ -1,8 +1,14 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 
-// /api calls go to the FastAPI backend on port 8000.
-export default defineConfig({
-  plugins: [react()],
-  server: { proxy: { '/api': 'http://localhost:8000' } },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        '/api': env.VITE_DEV_API_TARGET || 'http://localhost:8000',
+      },
+    },
+  }
 })
