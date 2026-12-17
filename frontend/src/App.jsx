@@ -1,72 +1,103 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { checkInteractions } from './api'
 import DrugPicker, { drugLabel } from './components/DrugPicker'
+import HistoryPage from './components/HistoryPage'
+import InfoPage from './components/InfoPage'
+import NlemPage from './components/NlemPage'
 import ResultCard from './components/ResultCard'
 
 const MAX_DRUGS = 8
 const pct = (x) => `${Math.round(x * 100)}%`
+const PAGE_ROUTES = new Set(['checker', 'history', 'drug-list', 'about'])
+
+function currentPage() {
+  const route = window.location.hash.slice(1)
+  if (['how-it-works', 'data-coverage', 'use-limits'].includes(route)) return 'about'
+  return PAGE_ROUTES.has(route) ? route : 'checker'
+}
+
+function savedTheme() {
+  return window.localStorage.getItem('medisafe-theme') === 'dark' ? 'dark' : 'light'
+}
+
+function pageTitle(page) {
+  const titles = {
+    checker: 'MediSafe Nepal — Drug Interaction Checker',
+    history: 'Check History — MediSafe Nepal',
+    'drug-list': 'NLEM Drug List — MediSafe Nepal',
+    about: 'About MediSafe Nepal',
+  }
+  return titles[page]
+}
 
 function Logo() {
   return (
-    <span className="mark">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M16 4.5 26 8v7.1c0 6.1-4.1 10.1-10 12.4C10.1 25.2 6 21.2 6 15.1V8l10-3.5Z" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M16 10v12M10 16h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
     </span>
   )
 }
 
-function Why({ r, threshold }) {
-  const p = r.prediction
-  const nlem = (r.drug_a.nlem ? 1 : 0) + (r.drug_b.nlem ? 1 : 0)
+function SafetyNote() {
   return (
-    <aside className="why" aria-label="Why this prediction">
-      <p className="eyebrow">WHY THIS PREDICTION</p>
-      <h2>{drugLabel(r.drug_a)} + {drugLabel(r.drug_b)}</h2>
-      <p className="lead">The interaction type the KnowDDI model predicted for this pair, with its confidence.</p>
-      <p className="plain">In plain words: {p.description}</p>
-
-      {r.alternatives.length > 0 && (
-        <>
-          <p className="added-label" style={{ marginBottom: 0 }}>Other possible types</p>
-          <ul className="alts">
-            {r.alternatives.map((a) => (
-              <li key={a.rel_id}><b>{pct(a.confidence)}</b><span>{a.description}</span></li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <dl className="meta">
-        <div><dt>Interaction type</dt><dd>#{p.rel_id}</dd></div>
-        <div><dt>Confidence</dt><dd>{pct(p.confidence)} {p.confidence >= threshold ? '' : '(low)'}</dd></div>
-        <div><dt>In DrugBank</dt><dd>{r.known ? (r.known_matches_prediction ? 'Yes, same type' : 'Yes, other type') : 'No'}</dd></div>
-        <div><dt>Model</dt><dd>KnowDDI</dd></div>
-        <div><dt>Severity</dt><dd>{r.severity.level}</dd></div>
-        <div><dt>On NLEM</dt><dd>{nlem === 2 ? 'Both drugs' : nlem === 1 ? 'One drug' : 'Neither'}</dd></div>
-      </dl>
-    </aside>
+    <div className="safety-note" role="note">
+      <span className="safety-icon" aria-hidden="true">!</span>
+      <p><b>Model-generated information only.</b> Predictions can be wrong. “No significant interaction detected” is not a guarantee of safety; confirm with a qualified clinician or pharmacist.</p>
+    </div>
   )
 }
 
 export default function App() {
+  const [page, setPage] = useState(currentPage)
+  const [theme, setTheme] = useState(savedTheme)
   const [selected, setSelected] = useState([])
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [activeKey, setActiveKey] = useState(null)
+  const [history, setHistory] = useState([])
+
+  useEffect(() => {
+    const syncPage = () => setPage(currentPage())
+    window.addEventListener('hashchange', syncPage)
+    return () => window.removeEventListener('hashchange', syncPage)
+  }, [])
+
+  useEffect(() => {
+    document.title = pageTitle(page)
+  }, [page])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('medisafe-theme', theme)
+  }, [theme])
 
   const pairs = (selected.length * (selected.length - 1)) / 2
   const keyOf = (r) => `${r.drug_a.node_id}-${r.drug_b.node_id}`
 
-  const add = (d) => { setSelected((s) => [...s, d]); setData(null) }
-  const remove = (id) => { setSelected((s) => s.filter((d) => d.node_id !== id)); setData(null) }
+  const add = (d) => {
+    if (loading) return
+    setSelected((s) => s.length >= MAX_DRUGS || s.some((drug) => drug.node_id === d.node_id) ? s : [...s, d])
+    setData(null)
+  }
+  const remove = (id) => {
+    if (loading) return
+    setSelected((s) => s.filter((d) => d.node_id !== id))
+    setData(null)
+  }
 
   const run = async () => {
-    setLoading(true); setError(''); setData(null)
+    const checkedSelection = [...selected]
+    setLoading(true)
+    setError('')
+    setData(null)
     try {
-      const res = await checkInteractions(selected.map((d) => d.node_id))
+      const res = await checkInteractions(checkedSelection.map((d) => d.node_id))
       setData(res)
-      const first = res.results.find((r) => r.significant)
-      setActiveKey(first ? keyOf(first) : null)
+      const timestamp = Date.now()
+      setHistory((entries) => [{ id: timestamp, timestamp, selected: checkedSelection, data: res }, ...entries].slice(0, 20))
     } catch (e) {
       setError(e.message)
     } finally {
@@ -74,120 +105,173 @@ export default function App() {
     }
   }
 
+  const viewHistoryEntry = (entry) => {
+    if (loading) return
+    setSelected(entry.selected)
+    setData(entry.data)
+    window.location.hash = '#checker'
+  }
+
   const significant = data?.results.filter((r) => r.significant) ?? []
   const weak = data?.results.filter((r) => !r.significant) ?? []
-  const byLevel = (lvl) => significant.filter((r) => r.severity.level === lvl).length
-  const activeResult = significant.find((r) => keyOf(r) === activeKey) ?? significant[0]
+  const showModel = data?.interaction_model_loaded !== false
 
   return (
-    <>
+    <div className="app-shell">
       <header className="site-header">
-        <div className="inner">
-          <a className="brand" href="/"><Logo /><span className="name">MediSafe <span>Nepal</span></span></a>
-          <nav className="nav">
-            <a className="active" href="/">Check</a>
-            <a href="#">History</a>
-            <a href="#">Drug list (NLEM)</a>
-            <a href="#">About</a>
-            <span className="pill">For pharmacists &amp; doctors</span>
+        <div className="header-inner">
+          <a className="brand" href="#checker" aria-label="MediSafe Nepal home">
+            <Logo />
+            <span className="brand-copy"><b>MediSafe</b><span>Nepal</span></span>
+          </a>
+          <nav className="header-nav" aria-label="Main navigation">
+            <a className={page === 'checker' ? 'nav-current' : ''} aria-current={page === 'checker' ? 'page' : undefined} href="#checker">Check interactions</a>
+            <a className={page === 'history' ? 'nav-current' : ''} aria-current={page === 'history' ? 'page' : undefined} href="#history">History</a>
+            <a className={page === 'drug-list' ? 'nav-current' : ''} aria-current={page === 'drug-list' ? 'page' : undefined} href="#drug-list">Drug list (NLEM)</a>
+            <a className={page === 'about' ? 'nav-current' : ''} aria-current={page === 'about' ? 'page' : undefined} href="#about">About</a>
           </nav>
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+            onClick={() => setTheme((value) => value === 'light' ? 'dark' : 'light')}
+          >
+            <svg className="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              {theme === 'light'
+                ? <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                : <><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>}
+            </svg>
+          </button>
         </div>
       </header>
 
-      <main className="wrap">
-        {error && <div className="error" role="alert">{error}</div>}
+      <main className="page-wrap">
+        {page === 'checker' ? (
+          <>
+            {error && <div className="error-banner" role="alert">{error}</div>}
 
-        <div className="cols">
-          <section className="col-main">
-            <div className="panel">
-              <h1>Check drug interactions</h1>
-              <p className="sub">Add 2–{MAX_DRUGS} medicines. We check every pair and show the most dangerous first.</p>
-
-              <DrugPicker selected={selected} onAdd={add} onRemove={remove} max={MAX_DRUGS} />
-
-              <div className="actions">
-                <button className="btn-primary" disabled={selected.length < 2 || loading} onClick={run}>
-                  {loading ? `Checking ${pairs} pair${pairs > 1 ? 's' : ''}…` : `Check ${pairs || ''} pair${pairs !== 1 ? 's' : ''}`}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </button>
-                {selected.length >= 2 && !loading && (
-                  <span className="muted">{selected.length} medicines → {pairs} pairs checked</span>
-                )}
-                {selected.length === 1 && <span className="muted">Add at least one more medicine.</span>}
-                {selected.length > 0 && !loading && (
-                  <button className="link" onClick={() => { setSelected([]); setData(null) }}>Clear all</button>
-                )}
+        <div className="workspace-grid">
+          <div className="main-column">
+            <section className="checker-panel" id="checker" aria-labelledby="checker-title">
+              <p className="eyebrow">INTERACTION CHECKER</p>
+              <div className="panel-heading">
+                <h1 id="checker-title">Add medicines</h1>
+                <span className="selection-count">{selected.length}/{MAX_DRUGS}</span>
               </div>
-            </div>
-          </section>
 
-          <aside className="col-side">
-            <div className="card-plain">
-              <h2>How it works</h2>
-              <ol className="steps">
-                <li><span className="n">1</span>Add the medicines on the prescription.</li>
-                <li><span className="n">2</span>The model predicts the interaction type for each pair.</li>
-                <li><span className="n">3</span>See severity, confidence, and why the model thinks so.</li>
-              </ol>
-            </div>
-            <div className="disclaimer-box">
-              <b>Decision support only.</b> Predictions come from a machine-learning model and can be wrong. "No interaction predicted" does not mean safe. Always use clinical judgement.
-            </div>
-            <p className="coverage">Covers 1,744 drugs, including Nepal's NLEM 2021 essential medicines.</p>
-          </aside>
-        </div>
+              <DrugPicker selected={selected} onAdd={add} onRemove={remove} max={MAX_DRUGS} busy={loading} />
 
-        {data && (
-          <div style={{ marginTop: 40 }}>
-            <div className="results-head">
+              <div className="checker-footer">
+                <div className="pair-estimate" aria-live="polite">
+                  {selected.length >= 2
+                    ? <span><b>{pairs}</b> {pairs === 1 ? 'pair' : 'pairs'} to review</span>
+                    : <span>{selected.length === 1 ? 'Add one more medicine to continue' : 'Select at least two medicines'}</span>}
+                </div>
+                <div className="checker-actions">
+                  {selected.length > 0 && !loading && (
+                    <button className="button-quiet" onClick={() => { setSelected([]); setData(null)}}>Clear selection</button>
+                  )}
+                  <button className="button-primary" disabled={selected.length < 2 || loading} onClick={run}>
+                    {loading ? <><span className="spinner" aria-hidden="true" />Checking {pairs} {pairs === 1 ? 'pair' : 'pairs'}</> : 'Check interactions'}
+                  </button>
+                </div>
+              </div>
+            </section>
+            <SafetyNote />
+          </div>
+
+          <section className="results-section" aria-labelledby="results-title" aria-live="polite" aria-busy={loading}>
+            {data ? (
+              <>
+            <div className="results-heading">
               <div>
-                <p className="crumb">{selected.map(drugLabel).join(' · ')}</p>
-                <h1>{data.num_pairs} pair{data.num_pairs > 1 ? 's' : ''} checked</h1>
-              </div>
-              <div className="sev-pills">
-                <span className="sev-pill major">{byLevel('Major')} Major</span>
-                <span className="sev-pill moderate">{byLevel('Moderate')} Moderate</span>
-                <span className="sev-pill minor">{byLevel('Minor')} Minor</span>
-                <span className="sev-pill">{weak.length} None predicted</span>
+                <h2 id="results-title">{data.num_pairs} {data.num_pairs === 1 ? 'pair' : 'pairs'} checked</h2>
+                <p className="results-subtitle">{selected.map(drugLabel).join(' · ')}</p>
               </div>
             </div>
 
             {!data.severity_model_loaded && (
-              <div className="disclaimer-box" style={{ marginBottom: 16 }}>
-                Severity model not connected yet — severity shows as <b>Unknown</b>. Unknown never means safe.
+              <div className="model-note" role="status">
+                <span aria-hidden="true">i</span>
+                <p><b>Severity is not available in this build.</b> An interaction label is not a severity rating. “Unknown” must not be interpreted as low risk or safe.</p>
+              </div>
+            )}
+            {!data.interaction_model_loaded && (
+              <div className="model-note" role="status">
+                <span aria-hidden="true">i</span>
+                <p><b>Severity-only preview.</b> The interaction-type model is not loaded, so pair-specific interaction descriptions are unavailable.</p>
               </div>
             )}
 
-            <div className="cols">
-              <section className="col-main results-list" aria-label="Interaction results">
-                {significant.map((r) => (
-                  <ResultCard
-                    key={keyOf(r)}
-                    r={r}
-                    active={keyOf(r) === keyOf(activeResult)}
-                    onSelect={() => setActiveKey(keyOf(r))}
-                  />
-                ))}
+            <div className="results-grid">
+              <div className="results-list">
+                {significant.length > 0 && (
+                  <table className="result-table">
+                    <caption className="sr-only">Interaction results, most severe first</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Medicine pair</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Interaction</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {significant.map((r) => <ResultCard key={keyOf(r)} r={r} modelLoaded={showModel} />)}
+                    </tbody>
+                  </table>
+                )}
 
                 {significant.length === 0 && (
-                  <div className="rcard weak"><p>No significant interaction predicted above the {pct(data.threshold)} threshold. This is not a guarantee of safety.</p></div>
+                  <div className="empty-results">
+                    <h3>No pair exceeded the current display threshold</h3>
+                    <p>This does not establish that the combination is safe. Consider checking a trusted clinical reference.</p>
+                  </div>
                 )}
 
                 {weak.length > 0 && (
-                  <details className="more">
-                    <summary>{weak.length} pair{weak.length > 1 ? 's' : ''}: no interaction predicted (below {pct(data.threshold)})</summary>
-                    <p>{weak.map((r) => `${drugLabel(r.drug_a)} + ${drugLabel(r.drug_b)} (${pct(r.prediction.confidence)})`).join(' · ')}</p>
+                  <details className="below-threshold">
+                    <summary>{weak.length} {weak.length === 1 ? 'pair' : 'pairs'} below {pct(data.threshold)} threshold</summary>
+                    <ul>
+                      {weak.map((r) => (
+                        <li key={keyOf(r)}>
+                          <span>{drugLabel(r.drug_a)} <span aria-hidden="true">+</span> {drugLabel(r.drug_b)}</span>
+                          <b>{pct(r.prediction.confidence)}</b>
+                        </li>
+                      ))}
+                    </ul>
+                    <p>Below threshold means not surfaced as a significant prediction; it does not mean safe.</p>
                   </details>
                 )}
-              </section>
-
-              <div className="col-side">
-                {activeResult && <Why r={activeResult} threshold={data.threshold} />}
               </div>
             </div>
-          </div>
-        )}
+              </>
+            ) : (
+              <div className="review-empty">
+                <h2 id="results-title">Pair review</h2>
+                <div className="review-placeholder">
+                  {loading
+                    ? <><span className="spinner" aria-hidden="true" /><p>Checking {pairs} {pairs === 1 ? 'pair' : 'pairs'}…</p></>
+                    : <><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></svg><p><b>No results yet</b>Add two or more medicines, then run a check.</p></>}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+          </>
+        ) : page === 'history' ? (
+          <HistoryPage entries={history} onView={viewHistoryEntry} onClear={() => setHistory([])} busy={loading} />
+        ) : page === 'drug-list' ? (
+          <NlemPage selected={selected} max={MAX_DRUGS} onAdd={add} onRemove={remove} busy={loading} />
+        ) : <InfoPage />}
       </main>
-    </>
+
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <a className="brand footer-brand" href="#checker"><Logo /><span className="brand-copy"><b>MediSafe</b><span>Nepal</span></span></a>
+          <p>© 2026 MediSafe Nepal</p>
+        </div>
+      </footer>
+    </div>
   )
 }

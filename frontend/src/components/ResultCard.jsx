@@ -2,40 +2,23 @@ import { drugLabel } from './DrugPicker'
 
 const pct = (x) => `${Math.round(x * 100)}%`
 
-export default function ResultCard({ r, active, onSelect }) {
+export default function ResultCard({ r, modelLoaded }) {
   const level = r.severity.level
   const p = r.prediction
 
   return (
-    <article
-      className={`rcard${active ? ' active' : ''}`}
-      onClick={onSelect}
-    >
-      <div className="rcard-head">
-        <h2>{drugLabel(r.drug_a)} + {drugLabel(r.drug_b)}</h2>
-        <span className={`badge ${level.toLowerCase()}`}>
-          {level === 'Unknown' ? 'SEVERITY ?' : level.toUpperCase()}
-        </span>
-      </div>
-
-      <p className="desc">{p.description}</p>
-
-      {r.known && (
-        <div className={`known-box${r.known_matches_prediction ? '' : ' warn'}`}>
-          {r.known_matches_prediction
-            ? '✓ Known interaction in DrugBank.'
-            : `DrugBank lists a different type: ${r.known.description}`}
-        </div>
-      )}
-
-      <div className="conf">
-        <span>Model confidence</span>
-        <span className="bar"><span style={{ width: pct(p.confidence) }} /></span>
-        <b>{pct(p.confidence)}</b>
-        {active
-          ? <span className="why-active">Showing why →</span>
-          : <button className="why-btn" onClick={(e) => { e.stopPropagation(); onSelect() }}>Why?</button>}
-      </div>
-    </article>
+    <tr>
+      <th scope="row" className="pair-cell">
+        <span>{drugLabel(r.drug_a)}</span>
+        <span className="pair-plus" aria-hidden="true">+</span>
+        <span>{drugLabel(r.drug_b)}</span>
+      </th>
+      <td data-label="Severity"><span className={`badge ${level.toLowerCase()}`}>{level}</span></td>
+      <td data-label="Interaction" className="interaction-cell">
+        {modelLoaded
+          ? <><span className="interaction-prefix">Predicted: </span>{p.description} <span className="score-cell">({pct(p.confidence)})</span></>
+          : <span className="cell-na">—</span>}
+      </td>
+    </tr>
   )
 }
