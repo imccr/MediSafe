@@ -7,10 +7,9 @@ MediSafe/
 ├── backend/
 │   ├── data/        # graph, splits, NLEM maps, relation_names.json (tracked)
 │   ├── pytorch/     # KnowDDI model code (tracked)
-│   └── models/      # NOT tracked: put model files here (see below)
-│       ├── best_graph_classifier.pth
-│       ├── ddi_severity_xgboost.json
-│       ├── chem_dict.pkl, txgnn_dict.pkl, drugname_to_ids.pkl
+│   └── models/      # severity files tracked; the .pth checkpoint is NOT (67 MB, gitignored)
+│       ├── best_graph_classifier.pth   # share separately, place here
+│       ├── ddi_severity_xgboost.json, chem_dict.pkl, txgnn_dict.pkl, drugname_to_ids.pkl  (tracked)
 │       └── predictions.npz   # optional, only for check_predictor.py
 └── frontend/
 ```
@@ -42,7 +41,7 @@ python3.12 -m venv .venv
 
 1. Obtain `best_graph_classifier.pth` from the model owner.
 2. Put it at `backend/models/best_graph_classifier.pth`.
-3. Put the severity files (listed above) in `backend/models/` too. Without them
+3. The severity files in `backend/models/` come with the repo; without them
    severity is reported as Unknown.
 4. `backend/data/relation_names.json` is the verified map from model relation IDs
    0-85 to interaction descriptions; do not use the wrong `id2rel.txt`.

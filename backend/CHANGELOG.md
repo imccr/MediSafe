@@ -45,3 +45,5 @@
 
 - Added `data/template_severity.json`: DDInter-derived severity per interaction template (62 templates with data: 50 Moderate, 11 Major, 1 Minor; 28 `null`). Built by joining DDInter pair severities to the graph's labelled edges and taking the majority per template.
 - `checker.py` now falls back to it when the XGBoost model returns Unknown for a significant pair (62 of 86 relations covered). `severity.source` is `"model"` or `"template"`; template values have `probability: null`.
+
+- Re-tracked the small severity files in `models/` so a fresh clone only needs the (gitignored) `.pth` checkpoint.

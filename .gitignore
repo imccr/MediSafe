@@ -22,6 +22,3 @@ CLAUDE.md
 .vscode/
 .idea/
 .DS_Store
-
-# Model files are supplied separately (see DEVELOPMENT.md)
-backend/models/
