@@ -24,6 +24,8 @@ CONFIDENCE_THRESHOLD = float(os.environ.get("MEDISAFE_THRESHOLD", "0.5"))
 
 SEVERITY_DIR = os.environ.get("MEDISAFE_SEVERITY_DIR", os.path.join(BACKEND_DIR, "models"))
 SEVERITY_MODEL = os.path.join(SEVERITY_DIR, "ddi_severity_xgboost.json")
+# DDInter-derived severity per interaction template; fallback when the model has no answer.
+TEMPLATE_SEVERITY = os.path.join(_DATA, "template_severity.json")
 
 # Dev preview without the GNN checkpoint: only severity is predicted.
 SEVERITY_ONLY = os.environ.get("MEDISAFE_SEVERITY_ONLY") == "1"

@@ -1,0 +1,859 @@
+[
+  {
+    "interaction": "The serum concentration of Drug A can be decreased when it is combined with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 3143,
+    "share": 0.71,
+    "distribution": {
+      "Moderate": 2216,
+      "Major": 816,
+      "Minor": 111
+    }
+  },
+  {
+    "interaction": "The serum concentration of Drug A can be increased when it is combined with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 6179,
+    "share": 0.56,
+    "distribution": {
+      "Major": 2364,
+      "Moderate": 3473,
+      "Minor": 342
+    }
+  },
+  {
+    "interaction": "The metabolism of Drug A can be decreased when combined with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 5771,
+    "share": 0.72,
+    "distribution": {
+      "Major": 1168,
+      "Minor": 433,
+      "Moderate": 4170
+    }
+  },
+  {
+    "interaction": "Drug A may increase the myelosuppressive activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 24,
+    "share": 0.88,
+    "distribution": {
+      "Moderate": 21,
+      "Major": 2,
+      "Minor": 1
+    }
+  },
+  {
+    "interaction": "The risk or severity of adverse effects can be increased when Drug A is combined with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 6069,
+    "share": 0.8,
+    "distribution": {
+      "Moderate": 4876,
+      "Major": 1134,
+      "Minor": 59
+    }
+  },
+  {
+    "interaction": "Drug A may increase the serotonergic activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 187,
+    "share": 0.91,
+    "distribution": {
+      "Major": 170,
+      "Moderate": 17
+    }
+  },
+  {
+    "interaction": "Drug A may increase the central nervous system depressant (CNS depressant) activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 1468,
+    "share": 0.88,
+    "distribution": {
+      "Moderate": 1293,
+      "Major": 171,
+      "Minor": 4
+    }
+  },
+  {
+    "interaction": "Drug A may increase the constipating activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 46,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 46
+    }
+  },
+  {
+    "interaction": "The therapeutic efficacy of Drug A can be decreased when used in combination with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 2018,
+    "share": 0.89,
+    "distribution": {
+      "Moderate": 1803,
+      "Major": 60,
+      "Minor": 155
+    }
+  },
+  {
+    "interaction": "Drug A may increase the analgesic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 13,
+    "share": 0.69,
+    "distribution": {
+      "Moderate": 9,
+      "Major": 4
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hypoglycemic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 631,
+    "share": 0.82,
+    "distribution": {
+      "Moderate": 516,
+      "Major": 100,
+      "Minor": 15
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the antihypertensive activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 162,
+    "share": 0.8,
+    "distribution": {
+      "Minor": 17,
+      "Moderate": 130,
+      "Major": 15
+    }
+  },
+  {
+    "interaction": "Drug A may increase the tachycardic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 94,
+    "share": 0.95,
+    "distribution": {
+      "Moderate": 89,
+      "Major": 5
+    }
+  },
+  {
+    "interaction": "Drug A may increase the atrioventricular blocking (AV block) activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 45,
+    "share": 0.78,
+    "distribution": {
+      "Moderate": 35,
+      "Major": 10
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the analgesic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 7
+  },
+  {
+    "interaction": "Drug A may increase the QTc-prolonging activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 2827,
+    "share": 0.49,
+    "distribution": {
+      "Moderate": 1370,
+      "Major": 1372,
+      "Minor": 85
+    }
+  },
+  {
+    "interaction": "Drug A can cause a decrease in the absorption of Drug B resulting in a reduced serum concentration and potentially a decrease in efficacy.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 286,
+    "share": 0.81,
+    "distribution": {
+      "Major": 13,
+      "Minor": 41,
+      "Moderate": 232
+    }
+  },
+  {
+    "interaction": "The metabolism of Drug A can be increased when combined with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 712,
+    "share": 0.74,
+    "distribution": {
+      "Major": 123,
+      "Minor": 59,
+      "Moderate": 530
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the sedative activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 22,
+    "share": 0.95,
+    "distribution": {
+      "Moderate": 21,
+      "Minor": 1
+    }
+  },
+  {
+    "interaction": "The serum concentration of the active metabolites of Drug A can be reduced when Drug B is used in combination with Drug C resulting in a loss in efficacy.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 133,
+    "share": 0.53,
+    "distribution": {
+      "Major": 60,
+      "Moderate": 71,
+      "Minor": 2
+    }
+  },
+  {
+    "interaction": "Drug A can cause an increase in the absorption of Drug B resulting in an increased serum concentration and potentially a worsening of adverse effects.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 13,
+    "share": 0.85,
+    "distribution": {
+      "Moderate": 11,
+      "Major": 2
+    }
+  },
+  {
+    "interaction": "Drug A may increase the anticholinergic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 99,
+    "share": 0.94,
+    "distribution": {
+      "Major": 6,
+      "Moderate": 93
+    }
+  },
+  {
+    "interaction": "Drug A may increase the anticoagulant activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 579,
+    "share": 0.55,
+    "distribution": {
+      "Moderate": 316,
+      "Major": 252,
+      "Minor": 11
+    }
+  },
+  {
+    "interaction": "Drug A may increase the neuromuscular blocking activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 80,
+    "share": 0.82,
+    "distribution": {
+      "Moderate": 66,
+      "Major": 14
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hepatotoxic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 31,
+    "share": 0.65,
+    "distribution": {
+      "Moderate": 20,
+      "Major": 11
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the excretion rate of Drug B which could result in a higher serum level.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 272,
+    "share": 0.97,
+    "distribution": {
+      "Moderate": 263,
+      "Major": 9
+    }
+  },
+  {
+    "interaction": "Drug A may increase the neuroexcitatory activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 82,
+    "share": 0.88,
+    "distribution": {
+      "Moderate": 72,
+      "Major": 10
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hypertensive activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 132,
+    "share": 0.58,
+    "distribution": {
+      "Major": 77,
+      "Moderate": 52,
+      "Minor": 3
+    }
+  },
+  {
+    "interaction": "Drug A may increase the arrhythmogenic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 72,
+    "share": 0.62,
+    "distribution": {
+      "Major": 27,
+      "Moderate": 45
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hypotensive activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 690,
+    "share": 0.94,
+    "distribution": {
+      "Moderate": 651,
+      "Major": 38,
+      "Minor": 1
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the vasoconstricting activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 33,
+    "share": 0.64,
+    "distribution": {
+      "Moderate": 21,
+      "Major": 12
+    }
+  },
+  {
+    "interaction": "Drug A may increase the nephrotoxic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 197,
+    "share": 0.7,
+    "distribution": {
+      "Moderate": 138,
+      "Major": 57,
+      "Minor": 2
+    }
+  },
+  {
+    "interaction": "The bioavailability of Drug A can be decreased when combined with Drug B.",
+    "severity": "Minor",
+    "source": "ddinter",
+    "n_pairs": 49,
+    "share": 0.82,
+    "distribution": {
+      "Moderate": 9,
+      "Minor": 40
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hypokalemic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 272,
+    "share": 0.96,
+    "distribution": {
+      "Moderate": 260,
+      "Minor": 12
+    }
+  },
+  {
+    "interaction": "Drug A may increase the immunosuppressive activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 259,
+    "share": 0.66,
+    "distribution": {
+      "Major": 171,
+      "Moderate": 88
+    }
+  },
+  {
+    "interaction": "Drug A may increase the fluid retaining activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 61,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 61
+    }
+  },
+  {
+    "interaction": "Drug A may increase the adverse neuromuscular activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 8
+  },
+  {
+    "interaction": "Drug A may increase the hypocalcemic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 28,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 28
+    }
+  },
+  {
+    "interaction": "Drug A may increase the antiplatelet activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 89,
+    "share": 0.85,
+    "distribution": {
+      "Major": 13,
+      "Moderate": 76
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hyperkalemic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 44,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 44
+    }
+  },
+  {
+    "interaction": "The serum concentration of the active metabolites of Drug A can be increased when Drug B is used in combination with Drug C.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 83,
+    "share": 0.67,
+    "distribution": {
+      "Major": 27,
+      "Moderate": 56
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the diuretic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 22,
+    "share": 0.82,
+    "distribution": {
+      "Minor": 4,
+      "Moderate": 18
+    }
+  },
+  {
+    "interaction": "Drug A may increase the hypercalcemic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 61,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 61
+    }
+  },
+  {
+    "interaction": "The risk of a hypersensitivity reaction to Drug A is increased when it is combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 1
+  },
+  {
+    "interaction": "The risk or severity of heart failure can be increased when Drug A is combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 2
+  },
+  {
+    "interaction": "Drug A may increase the antipsychotic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 1
+  },
+  {
+    "interaction": "Drug A may increase the stimulatory activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 16,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 16
+    }
+  },
+  {
+    "interaction": "The risk or severity of QTc prolongation can be increased when Drug A is combined with Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 203,
+    "share": 0.93,
+    "distribution": {
+      "Major": 189,
+      "Moderate": 13,
+      "Minor": 1
+    }
+  },
+  {
+    "interaction": "Drug A may increase the ulcerogenic activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 16,
+    "share": 1.0,
+    "distribution": {
+      "Major": 16
+    }
+  },
+  {
+    "interaction": "Drug A may decrease effectiveness of Drug B as a diagnostic agent.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 24,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 24
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the antiplatelet activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 6
+  },
+  {
+    "interaction": "Drug A may increase the orthostatic hypotensive activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 34,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 34
+    }
+  },
+  {
+    "interaction": "The therapeutic efficacy of Drug A can be increased when used in combination with Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 27,
+    "share": 0.7,
+    "distribution": {
+      "Moderate": 19,
+      "Major": 8
+    }
+  },
+  {
+    "interaction": "Drug A may increase the sedative activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 91,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 91
+    }
+  },
+  {
+    "interaction": "The risk or severity of bleeding can be increased when Drug A is combined with Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 49,
+    "share": 0.59,
+    "distribution": {
+      "Major": 29,
+      "Moderate": 20
+    }
+  },
+  {
+    "interaction": "Drug A may increase the myopathic rhabdomyolysis activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 12,
+    "share": 0.67,
+    "distribution": {
+      "Moderate": 8,
+      "Major": 4
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the cardiotoxic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 42,
+    "share": 0.98,
+    "distribution": {
+      "Moderate": 41,
+      "Major": 1
+    }
+  },
+  {
+    "interaction": "Drug A may increase the dermatologic adverse activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 4
+  },
+  {
+    "interaction": "Drug A may increase the hyperglycemic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 3
+  },
+  {
+    "interaction": "Drug A may increase the ototoxic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 11,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 11
+    }
+  },
+  {
+    "interaction": "The protein binding of Drug A can be decreased when combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 6
+  },
+  {
+    "interaction": "The risk or severity of ventricular arrhythmias can be increased when Drug A is combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may decrease the stimulatory activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 25,
+    "share": 1.0,
+    "distribution": {
+      "Moderate": 25
+    }
+  },
+  {
+    "interaction": "Drug A may increase the cardiotoxic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 57,
+    "share": 0.7,
+    "distribution": {
+      "Minor": 13,
+      "Moderate": 40,
+      "Major": 4
+    }
+  },
+  {
+    "interaction": "Drug A may increase the bradycardic activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 201,
+    "share": 0.77,
+    "distribution": {
+      "Major": 41,
+      "Moderate": 154,
+      "Minor": 6
+    }
+  },
+  {
+    "interaction": "Drug A may increase the respiratory depressant activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 60,
+    "share": 0.83,
+    "distribution": {
+      "Major": 50,
+      "Moderate": 10
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the anticoagulant activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 31,
+    "share": 0.84,
+    "distribution": {
+      "Moderate": 26,
+      "Minor": 1,
+      "Major": 4
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the neuromuscular blocking activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 1
+  },
+  {
+    "interaction": "The absorption of Drug A can be decreased when combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 7
+  },
+  {
+    "interaction": "Drug A may increase the thrombogenic activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 31,
+    "share": 1.0,
+    "distribution": {
+      "Major": 31
+    }
+  },
+  {
+    "interaction": "Drug A may increase the antihypertensive activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 97,
+    "share": 0.95,
+    "distribution": {
+      "Minor": 5,
+      "Moderate": 92
+    }
+  },
+  {
+    "interaction": "Drug A may increase the excretion rate of Drug B which could result in a lower serum level and potentially a reduction in efficacy.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 3
+  },
+  {
+    "interaction": "Drug A may decrease the arrhythmogenic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may increase the vasopressor activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 12,
+    "share": 0.92,
+    "distribution": {
+      "Major": 11,
+      "Moderate": 1
+    }
+  },
+  {
+    "interaction": "Drug A may increase the teratogenic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may increase the neurotoxic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 6
+  },
+  {
+    "interaction": "Drug A may increase the vasodilatory activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 5
+  },
+  {
+    "interaction": "The risk or severity of hyperkalemia can be increased when Drug A is combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 6
+  },
+  {
+    "interaction": "The risk or severity of adverse effects can be increased when tafenoquine is combined with Dapsone.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may increase the photosensitizing activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 4
+  },
+  {
+    "interaction": "Drug A may increase the central neurotoxic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 2
+  },
+  {
+    "interaction": "Drug A may increase the thrombocytopenic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "The serum concentration of SN-38 an active metabolite of Drug A can be increased when used in combination with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "The risk or severity of hypertension can be increased when Drug A is combined with Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 2
+  },
+  {
+    "interaction": "Drug A may increase the hypotensive and central nervous system depressant (CNS depressant) activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 2
+  },
+  {
+    "interaction": "Drug A may decrease the antineoplastic activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may decrease the myelosuppressive activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may decrease the bronchodilatory activities of Drug B.",
+    "severity": "Moderate",
+    "source": "ddinter",
+    "n_pairs": 126,
+    "share": 0.56,
+    "distribution": {
+      "Major": 55,
+      "Moderate": 71
+    }
+  },
+  {
+    "interaction": "Drug A may decrease the vasodilatory activities of Drug B.",
+    "severity": null,
+    "source": "no ddinter data",
+    "n_pairs": 0
+  },
+  {
+    "interaction": "Drug A may increase the bronchoconstrictory activities of Drug B.",
+    "severity": "Major",
+    "source": "ddinter",
+    "n_pairs": 16,
+    "share": 1.0,
+    "distribution": {
+      "Major": 16
+    }
+  }
+]

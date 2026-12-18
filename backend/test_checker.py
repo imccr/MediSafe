@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import config
-from checker import InteractionChecker, load_relations
+from checker import InteractionChecker, load_relations, load_template_severity
 
 
 class CheckerRelationTests(unittest.TestCase):
@@ -32,6 +32,13 @@ class CheckerRelationTests(unittest.TestCase):
                     object(),
                     object(),
                 )
+    def test_template_severity_ignores_direction_and_skips_missing_data(self):
+        relations = {0: "#Drug1 may increase the anticoagulant activities of #Drug2",
+                     1: "#Drug2 may increase the anticoagulant activities of #Drug1",
+                     2: "#Drug1 may increase the photosensitizing activities of #Drug2"}
+        severity = load_template_severity(relations)
+        self.assertEqual(severity[0], severity[1])
+        self.assertNotIn(2, severity)  # no DDInter data for this template
 
 
 if __name__ == "__main__":

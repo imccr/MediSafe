@@ -35,3 +35,7 @@
 - Replaced the stacked result cards with a three-column table (Medicine pair, Severity, Interaction; the interaction shows a dash until the interaction model is loaded). Removed the Score, DrugBank record and Details panel; stacks on screens ≤760px.
 - Added 20-item pagination to the NLEM drug directory, with accessible previous/next controls, result ranges, and automatic reset when the search query changes.
 - Made the interaction table identify model descriptions as predicted, added a visible severity-only mode notice, and made development/production API targets configurable without code changes.
+
+## 2026-12-18
+
+- Severity badges that come from the interaction-type fallback show a `*` and a tooltip explaining it is the typical DDInter severity for that interaction type, not pair-specific.

@@ -40,3 +40,8 @@
 
 - Updated DEVELOPMENT.md, README and `.env.example` for the teammate's self-contained layout: model and severity files go in untracked `backend/models/`; `MEDISAFE_KG_ROOT` no longer exists.
 - `check_predictor.py` no longer imports the removed `KG_ROOT`; it reads `data/splits/test.txt` and `models/predictions.npz`.
+
+## 2026-12-18 (template severity fallback)
+
+- Added `data/template_severity.json`: DDInter-derived severity per interaction template (62 templates with data: 50 Moderate, 11 Major, 1 Minor; 28 `null`). Built by joining DDInter pair severities to the graph's labelled edges and taking the majority per template.
+- `checker.py` now falls back to it when the XGBoost model returns Unknown for a significant pair (62 of 86 relations covered). `severity.source` is `"model"` or `"template"`; template values have `probability: null`.

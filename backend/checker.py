@@ -5,6 +5,7 @@ confidence -> severity -> ranked list.
 
 import itertools
 import json
+import re
 import time
 
 import numpy as np
@@ -37,12 +38,27 @@ def fill(template, drug1, drug2):
     return template.replace("#Drug1", drug1).replace("#Drug2", drug2)
 
 
+def _norm(text):
+    """Direction-free template key: '#Drug2 may ... #Drug1' == 'Drug A may ... Drug B'."""
+    text = re.sub(r"#Drug\d|Drug [ABC]|\*", "*", text)
+    return re.sub(r"\s+", " ", text).strip().rstrip(".").lower()
+
+
+def load_template_severity(relations):
+    """rel_id -> DDInter-derived severity for its template (templates without data are skipped)."""
+    with open(config.TEMPLATE_SEVERITY, encoding="utf-8") as f:
+        by_template = {_norm(o["interaction"]): o["severity"]
+                       for o in json.load(f) if o["severity"]}
+    return {r: by_template[_norm(d)] for r, d in relations.items() if _norm(d) in by_template}
+
+
 class InteractionChecker:
     def __init__(self, predictor, catalog, severity):
         self.predictor = predictor
         self.catalog = catalog
         self.severity = severity
         self.relations = load_relations()
+        self.template_severity = load_template_severity(self.relations)
         self.known = load_known_pairs()
         if predictor:
             missing = set(range(predictor.num_rels)) - self.relations.keys()
@@ -101,6 +117,9 @@ class InteractionChecker:
 
             level, sev_prob = (self.severity.predict(rel_id, head, tail)
                                if significant else ("Unknown", None))
+            sev_source = "model"
+            if level == "Unknown" and significant and rel_id in self.template_severity:
+                level, sev_prob, sev_source = self.template_severity[rel_id], None, "template"
 
             results.append({
                 "drug_a": self.catalog.public(self.catalog.get(a)),
@@ -116,7 +135,7 @@ class InteractionChecker:
                      "confidence": float(p[r])} for r in top[1:]],
                 "known": known,
                 "known_matches_prediction": bool(known and known["rel_id"] == rel_id),
-                "severity": {"level": level, "probability": sev_prob},
+                "severity": {"level": level, "probability": sev_prob, "source": sev_source},
             })
 
         # Significant first, then most severe, then most confident.

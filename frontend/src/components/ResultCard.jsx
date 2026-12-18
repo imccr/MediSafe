@@ -13,7 +13,14 @@ export default function ResultCard({ r, modelLoaded }) {
         <span className="pair-plus" aria-hidden="true">+</span>
         <span>{drugLabel(r.drug_b)}</span>
       </th>
-      <td data-label="Severity"><span className={`badge ${level.toLowerCase()}`}>{level}</span></td>
+      <td data-label="Severity">
+        <span
+          className={`badge ${level.toLowerCase()}`}
+          title={r.severity.source === 'template' ? 'Typical DDInter severity for this interaction type, not pair-specific' : undefined}
+        >
+          {level}{r.severity.source === 'template' ? '*' : ''}
+        </span>
+      </td>
       <td data-label="Interaction" className="interaction-cell">
         {modelLoaded
           ? <><span className="interaction-prefix">Predicted: </span>{p.description} <span className="score-cell">({pct(p.confidence)})</span></>
