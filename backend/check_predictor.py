@@ -16,13 +16,13 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import KG_ROOT as ROOT, MODEL_PATH  # noqa: E402
+from config import BACKEND_DIR, KNOWN_DDI_FILES, MODEL_PATH  # noqa: E402
 from predictor import DDIPredictor  # noqa: E402
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 300
 MODEL = MODEL_PATH
-NPZ = os.path.join(ROOT, "results/predictions.npz")
-TEST = os.path.join(ROOT, "raw_data/Drugbank/test.txt")   # Checkpoint B test split
+NPZ = os.path.join(BACKEND_DIR, "models", "predictions.npz")
+TEST = KNOWN_DDI_FILES[2]   # data/splits/test.txt
 
 ref = np.load(NPZ)
 test = np.loadtxt(TEST, dtype=int)

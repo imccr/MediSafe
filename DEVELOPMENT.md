@@ -3,18 +3,21 @@
 ## Project layout
 
 ```text
-Major Project/
-├── knowddi-kg-builder/
-│   └── results/
-│       ├── best_graph_classifier.pth   # present locally; gitignored, not in the repo
-│       └── graphs/relation_names.json
-└── MediSafe/
-    ├── backend/
-    └── frontend/
+MediSafe/
+├── backend/
+│   ├── data/        # graph, splits, NLEM maps, relation_names.json (tracked)
+│   ├── pytorch/     # KnowDDI model code (tracked)
+│   └── models/      # NOT tracked: put model files here (see below)
+│       ├── best_graph_classifier.pth
+│       ├── ddi_severity_xgboost.json
+│       ├── chem_dict.pkl, txgnn_dict.pkl, drugname_to_ids.pkl
+│       └── predictions.npz   # optional, only for check_predictor.py
+└── frontend/
 ```
 
-The default backend path is intentionally relative. If the model repository is
-elsewhere, set `MEDISAFE_KG_ROOT` rather than moving or renaming its data.
+The backend is self-contained: all paths are relative to `backend/`. Override
+individual files with `MEDISAFE_MODEL`, `MEDISAFE_RELATIONS` or
+`MEDISAFE_SEVERITY_DIR`.
 
 ## Python
 
@@ -38,10 +41,12 @@ python3.12 -m venv .venv
 ## Adding the interaction checkpoint
 
 1. Obtain `best_graph_classifier.pth` from the model owner.
-2. Put it at `../knowddi-kg-builder/results/best_graph_classifier.pth`.
-3. Keep `results/graphs/relation_names.json` with the model. This is the verified
-   map from model relation IDs 0-85 to their interaction descriptions.
-4. Restart the backend in full mode.
+2. Put it at `backend/models/best_graph_classifier.pth`.
+3. Put the severity files (listed above) in `backend/models/` too. Without them
+   severity is reported as Unknown.
+4. `backend/data/relation_names.json` is the verified map from model relation IDs
+   0-85 to interaction descriptions; do not use the wrong `id2rel.txt`.
+5. Restart the backend in full mode.
 
 An alternative checkpoint path can be provided with `MEDISAFE_MODEL`. The API
 does not accept PyTorch state dictionaries; this checkpoint must be the complete

@@ -35,3 +35,8 @@
 
 - Added `ALIASES` in `severity.py` so 5 NLEM drugs (ipratropium bromide, oxymetazoline, benzocaine, benzoyl peroxide, silver sulfadiazine) match DDInter's differently named entries. Unmatched NLEM drugs: 29 -> 24.
 - The remaining 24 are absent from DDInter or only have look-alikes (cisatracurium, colistimethate, methimazole), so they stay `Unknown`.
+
+## 2026-12-18 (docs for self-contained layout)
+
+- Updated DEVELOPMENT.md, README and `.env.example` for the teammate's self-contained layout: model and severity files go in untracked `backend/models/`; `MEDISAFE_KG_ROOT` no longer exists.
+- `check_predictor.py` no longer imports the removed `KG_ROOT`; it reads `data/splits/test.txt` and `models/predictions.npz`.

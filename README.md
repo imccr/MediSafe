@@ -10,7 +10,7 @@ provides severity estimates for supported medicine names.
 |---|---|---|
 | Frontend | React + Vite | `frontend/` |
 | Backend | FastAPI + PyTorch/DGL (CPU) | `backend/` |
-| Model + data | KnowDDI | `../knowddi-kg-builder` (read by path) |
+| Model + data | KnowDDI + XGBoost severity | `backend/pytorch`, `backend/data`, `backend/models` |
 
 ## Run
 
@@ -30,10 +30,9 @@ Frontend (normally port 5173, forwards `/api` to the backend):
 
 Open http://localhost:5173.
 
-The backend expects `knowddi-kg-builder` next to this repo, including the
-interaction checkpoint at `results/best_graph_classifier.pth` and the verified
-relation map at `results/graphs/relation_names.json`. Point elsewhere with
-`MEDISAFE_KG_ROOT`; use another checkpoint with `MEDISAFE_MODEL`.
+The backend is self-contained. Put the untracked model files (checkpoint and
+severity files) in `backend/models/`, as listed in DEVELOPMENT.md; use another
+checkpoint with `MEDISAFE_MODEL`.
 
 The frontend navigation includes Check, session-only History, Drug list
 (NLEM), and About. How it works and Data & coverage are within About. The
