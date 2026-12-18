@@ -1,26 +1,21 @@
-"""Paths and settings. The model and data live in the knowddi-kg-builder repo."""
+"""Paths and settings. Self-contained: model, code and data live under backend/."""
 
 import os
 
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+_DATA = os.path.join(BACKEND_DIR, "data")
 
-# Location of the knowddi-kg-builder repo (override with MEDISAFE_KG_ROOT).
-KG_ROOT = os.path.normpath(os.environ.get(
-    "MEDISAFE_KG_ROOT", os.path.join(BACKEND_DIR, "..", "..", "knowddi-kg-builder")))
-
-PYTORCH_DIR = os.path.join(KG_ROOT, "pytorch")          # model class code
+PYTORCH_DIR = os.path.join(BACKEND_DIR, "pytorch")      # model class code
 MODEL_PATH = os.environ.get(
-    "MEDISAFE_MODEL", os.path.join(KG_ROOT, "results", "best_graph_classifier.pth"))
+    "MEDISAFE_MODEL", os.path.join(BACKEND_DIR, "models", "best_graph_classifier.pth"))
 RELATION_NAMES = os.environ.get(
-    "MEDISAFE_RELATIONS",
-    os.path.join(KG_ROOT, "results", "graphs", "relation_names.json"),
-)
+    "MEDISAFE_RELATIONS", os.path.join(_DATA, "relation_names.json"))
 
-NODE2ID = os.path.join(KG_ROOT, "raw_data", "Drugbank", "node2id.json")
-DRUGS_CSV = os.path.join(KG_ROOT, "drugbank_drugs.csv")
-NLEM_FILES = [os.path.join(KG_ROOT, "MAPPED_286.json"),
-              os.path.join(KG_ROOT, "APPENDED_34.json")]
-KNOWN_DDI_FILES = [os.path.join(KG_ROOT, "data", "drugbank", f"{s}.txt")
+NODE2ID = os.path.join(_DATA, "node2id.json")
+DRUGS_CSV = os.path.join(_DATA, "drugbank_drugs.csv")
+NLEM_FILES = [os.path.join(_DATA, "MAPPED_286.json"),
+              os.path.join(_DATA, "APPENDED_34.json")]
+KNOWN_DDI_FILES = [os.path.join(_DATA, "splits", f"{s}.txt")
                    for s in ("train", "valid", "test")]
 
 # Below this top probability a pair is reported as "no significant
