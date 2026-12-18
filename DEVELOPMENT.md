@@ -6,7 +6,7 @@
 Major Project/
 ├── knowddi-kg-builder/
 │   └── results/
-│       ├── best_graph_classifier.pth   # provide this file
+│       ├── best_graph_classifier.pth   # present locally; gitignored, not in the repo
 │       └── graphs/relation_names.json
 └── MediSafe/
     ├── backend/
@@ -55,7 +55,9 @@ Full model mode, from `MediSafe/backend`:
 .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Until the checkpoint is present, start severity-only mode:
+Full mode was verified with the supplied checkpoint (torch 2.2.1 and dgl 2.1.0
+from `requirements.txt`): model load ~6 s; 10 pairs scored in ~3.8 s. If the
+checkpoint is missing, start severity-only mode:
 
 ```bash
 MEDISAFE_SEVERITY_ONLY=1 .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000

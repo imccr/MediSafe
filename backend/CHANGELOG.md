@@ -24,3 +24,14 @@
 - Switched interaction descriptions to the verified `results/graphs/relation_names.json` generated for the trained model; rejects incomplete maps when loading full mode.
 - Added a clear missing-checkpoint startup error and exposed full/severity-only mode plus interaction-model availability through `/api/health`.
 - Added configurable CORS origins and documented the model path, environment, startup, validation, and DDInter-data limitations.
+
+## 2026-12-18 (checkpoint integrated)
+
+- Integrated `best_graph_classifier.pth` (86 relations); `/api/health` reports `mode: full` with both models loaded. Load ~6 s; 10 pairs in ~3.8 s on CPU (torch 2.2.1, dgl 2.1.0, Python 3.12.3).
+- Neighbour sampling is now seeded per pair, so a pair's score no longer changes with the other selected drugs.
+- Not yet compared against `predictions.npz` (file not available), so `check_predictor.py` is unrun.
+
+## 2026-12-18 (severity aliases)
+
+- Added `ALIASES` in `severity.py` so 5 NLEM drugs (ipratropium bromide, oxymetazoline, benzocaine, benzoyl peroxide, silver sulfadiazine) match DDInter's differently named entries. Unmatched NLEM drugs: 29 -> 24.
+- The remaining 24 are absent from DDInter or only have look-alikes (cisatracurium, colistimethate, methimazole), so they stay `Unknown`.
