@@ -93,12 +93,16 @@ class DDIPredictor:
 
     def predict_ids(self, pairs, batch_size=64):
         """pairs: list of (head_node_id, tail_node_id). Returns (n, 86) probs."""
-        random.seed(self.rng_seed)           # neighbour sampling is random
         out = []
         with torch.no_grad():
             for i in range(0, len(pairs), batch_size):
                 chunk = pairs[i:i + batch_size]
-                graphs = [self._graph_for(h, t) for h, t in chunk]
+                graphs = []
+                for h, t in chunk:
+                    # Neighbour sampling is random; seeding per pair keeps a pair's
+                    # result independent of which other drugs were selected.
+                    random.seed(f"{self.rng_seed}-{h}-{t}")
+                    graphs.append(self._graph_for(h, t))
                 batch, _, _ = collate_dgl([(g, 0, 0) for g in graphs])
                 out.append(torch.softmax(self._forward(batch), dim=1).numpy())
         return np.concatenate(out) if out else np.zeros((0, self.num_rels))
