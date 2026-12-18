@@ -33,6 +33,18 @@ def _embedding(table, ddinter_id, dim):
     return emb if emb.shape[0] == dim else None
 
 
+# Same molecule listed by DDInter under a different name or per-route entry.
+# Deliberately excludes look-alikes (cisatracurium, colistimethate, methimazole).
+ALIASES = {
+    "ipratropium bromide": ["ipratropium"],
+    "oxymetazoline": ["oxymetazoline (nasal)", "oxymetazoline (ophthalmic)",
+                      "oxymetazoline (topical)"],
+    "benzocaine": ["benzocaine (topical)"],
+    "benzoyl peroxide": ["benzoyl peroxide (topical)"],
+    "silver sulfadiazine": ["silver sulfadiazine (topical)"],
+}
+
+
 class SeverityModel:
     def __init__(self, catalog=None):
         self.loaded = False
@@ -54,7 +66,8 @@ class SeverityModel:
         if not drug:
             return []
         for term in drug["_search"]:  # DrugBank name first, then NLEM name/synonyms
-            ids = [i for i in self.names.get(term, [])
+            terms = ALIASES.get(term, [term])
+            ids = [i for t in terms for i in self.names.get(t, [])
                    if _embedding(self.chem, i, CHEM_DIM) is not None
                    and _embedding(self.txgnn, i, TXGNN_DIM) is not None]
             if ids:
