@@ -7,8 +7,8 @@ MediSafe/
 ├── backend/
 │   ├── data/        # graph, splits, NLEM maps, relation_names.json (tracked)
 │   ├── pytorch/     # KnowDDI model code (tracked)
-│   └── models/      # severity files tracked; the .pth checkpoint is NOT (67 MB, gitignored)
-│       ├── best_graph_classifier.pth   # share separately, place here
+│   └── models/      # all model files tracked, including the 67 MB checkpoint
+│       ├── best_graph_classifier.pth   (tracked)
 │       ├── ddi_severity_xgboost.json, chem_dict.pkl, txgnn_dict.pkl, drugname_to_ids.pkl  (tracked)
 │       └── predictions.npz   # optional, only for check_predictor.py
 └── frontend/
@@ -39,7 +39,7 @@ python3.12 -m venv .venv
 
 ## Adding the interaction checkpoint
 
-1. Obtain `best_graph_classifier.pth` from the model owner.
+1. The checkpoint ships in the repo. To replace it, obtain the new `best_graph_classifier.pth` from the model owner.
 2. Put it at `backend/models/best_graph_classifier.pth`.
 3. The severity files in `backend/models/` come with the repo; without them
    severity is reported as Unknown.

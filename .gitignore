@@ -9,7 +9,7 @@ venv/
 node_modules/
 dist/
 
-# Model files live in ../knowddi-kg-builder, never here
+# Checkpoints are ignored except the one the app ships with (negation below)
 *.pth
 
 # Design mockup zips
@@ -22,3 +22,4 @@ CLAUDE.md
 .vscode/
 .idea/
 .DS_Store
+!backend/models/best_graph_classifier.pth

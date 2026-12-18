@@ -30,8 +30,8 @@ Frontend (normally port 5173, forwards `/api` to the backend):
 
 Open http://localhost:5173.
 
-The backend is self-contained. The severity files are in `backend/models/`. Only the
-checkpoint `best_graph_classifier.pth` (gitignored, 67 MB) must be placed there, see DEVELOPMENT.md; use another
+The backend is self-contained. All model files, including the checkpoint `best_graph_classifier.pth`
+(67 MB), are tracked in `backend/models/`; use another
 checkpoint with `MEDISAFE_MODEL`.
 
 The frontend navigation includes Check, session-only History, Drug list

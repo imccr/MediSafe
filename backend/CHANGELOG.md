@@ -47,3 +47,5 @@
 - `checker.py` now falls back to it when the XGBoost model returns Unknown for a significant pair (62 of 86 relations covered). `severity.source` is `"model"` or `"template"`; template values have `probability: null`.
 
 - Re-tracked the small severity files in `models/` so a fresh clone only needs the (gitignored) `.pth` checkpoint.
+
+- The 67 MB checkpoint is now tracked too, so a fresh clone runs in full mode with no manual steps.
