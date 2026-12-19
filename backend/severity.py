@@ -1,13 +1,14 @@
 """Severity prediction (Major / Moderate / Minor) from a separate XGBoost model.
 
 Trained in notebooks/xgboost-ddinter.ipynb on DDInter data. Input is 1,813
-features: 7 category + 5 PK + 9 PD (all NaN at inference, as in the reference
-notebooks/predict.py) + ChemBERTa(A,B) 768 + TxGNN(A,B) 1,024. Drugs are
+features: 7 category + 5 PK + 9 PD + ChemBERTa(A,B) 768 + TxGNN(A,B) 1,024.
+Category is NaN; PK/PD are extracted from interaction templates. Drugs are
 preserved through existing DDInter-ID mappings first, then resolved from
 normalized names to the newer embedding tables. TxGNN is required; missing
 ChemBERTa vectors are represented as NaN.
 """
 
+import json
 import os
 import pickle
 import re
@@ -21,7 +22,8 @@ import config
 LEVELS = ("Major", "Moderate", "Minor", "Unknown")  # sort order, then Unknown fallback
 CLASSES = ("Major", "Minor", "Moderate")            # model output order (LabelEncoder, alphabetical)
 CHEM_DIM, TXGNN_DIM = 384, 512
-N_TABULAR = 7 + 5 + 9
+N_CAT, N_PK, N_PD = 7, 5, 9
+N_TABULAR = N_CAT + N_PK + N_PD
 N_FEATURES = N_TABULAR + 2 * CHEM_DIM + 2 * TXGNN_DIM  # 1813
 
 
@@ -99,6 +101,8 @@ class SeverityModel:
             import xgboost as xgb
             self.model = xgb.XGBClassifier()
             self.model.load_model(config.SEVERITY_MODEL)
+            with open(config.PK_PD_DATA, encoding="utf-8") as f:
+                self.pk_pd_data = json.load(f)
             self.chem = _load_pickle("chem_name_embeddings.pkl")
             self.txgnn = _load_pickle("txgnn_name_embeddings.pkl")
             self.legacy_chem = _load_pickle("chem_dict.pkl")
@@ -230,22 +234,79 @@ class SeverityModel:
         embedding = _embedding(table, name, dim)
         return embedding if embedding is not None else np.full(dim, np.nan, np.float32)
 
-    def _features(self, a, b):
+    def find_pk_pd_features(
+        self, interaction_text: str, drug_a: str, drug_b: str
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        category = np.full(N_CAT, np.nan, dtype=np.float32)
+        pk = np.zeros(N_PK, dtype=np.float32)
+        pd_ = np.zeros(N_PD, dtype=np.float32)
+
+        masked_text = interaction_text
+        for drug_name in sorted((drug_a, drug_b), key=len, reverse=True):
+            if drug_name:
+                pattern = re.compile(
+                    rf"(?<!\w){re.escape(drug_name)}(?!\w)", re.IGNORECASE
+                )
+                masked_text = pattern.sub("*", masked_text)
+        masked_text = re.sub(r"#Drug\d+", "*", masked_text, flags=re.IGNORECASE)
+        masked_text = masked_text.strip().lower().rstrip(".").strip()
+
+        matched_key = next(
+            (template for template in self.pk_pd_data
+             if template.strip().lower().rstrip(".").strip() == masked_text),
+            None,
+        )
+        if not matched_key:
+            for template in self.pk_pd_data:
+                parts = [
+                    part.strip().lower().rstrip(".").strip()
+                    for part in template.split("*")
+                    if part.strip()
+                ]
+                if parts and all(part in masked_text for part in parts):
+                    matched_key = template
+                    break
+
+        if matched_key:
+            features = self.pk_pd_data[matched_key]
+            if "PK" in features:
+                pk = np.asarray(features["PK"], dtype=np.float32)
+            if "PD" in features:
+                pd_ = np.asarray(features["PD"], dtype=np.float32)
+            if pk.shape != (N_PK,) or pd_.shape != (N_PD,):
+                raise ValueError(
+                    f"PK/PD features for template {matched_key!r} must have "
+                    f"{N_PK} PK and {N_PD} PD values."
+                )
+
+        return category, pk, pd_
+
+    def _features(
+        self, a, b, interaction_text="", drug_a=None, drug_b=None
+    ):
+        category, pk, pd_ = self.find_pk_pd_features(
+            interaction_text, drug_a or a, drug_b or b
+        )
         return np.concatenate([
-            np.full(N_TABULAR, np.nan, dtype=np.float32),
+            category, pk, pd_,
             self._name_embedding(self.chem, a, CHEM_DIM),
             self._name_embedding(self.chem, b, CHEM_DIM),
             self._name_embedding(self.txgnn, a, TXGNN_DIM),
             self._name_embedding(self.txgnn, b, TXGNN_DIM),
         ])
 
-    def predict_detail(self, rel_id, head, tail):
-        """Returns (level, probability, method); rel_id is unused."""
+    def predict_detail(self, rel_id, head, tail, interaction_text=""):
+        """Returns (level, probability, method); rel_id is unused by XGBoost."""
         if not self.loaded:
             return "Unknown", None, "unknown"
         vectors_a, vectors_b = self._vectors_for(head), self._vectors_for(tail)
         if not vectors_a or not vectors_b:
             return "Unknown", None, "unknown"
+        drug_a = self.catalog.get(head)["name"]
+        drug_b = self.catalog.get(tail)["name"]
+        tabular = np.concatenate(
+            self.find_pk_pd_features(interaction_text, drug_a, drug_b)
+        )
         method = (
             "chembert_txgnn"
             if all(chem is not None for chem, _, _ in vectors_a)
@@ -256,7 +317,7 @@ class SeverityModel:
             chem_a, txgnn_a, _ = a
             chem_b, txgnn_b, _ = b
             return np.concatenate([
-                np.full(N_TABULAR, np.nan, dtype=np.float32),
+                tabular,
                 chem_a if chem_a is not None else np.full(CHEM_DIM, np.nan, np.float32),
                 chem_b if chem_b is not None else np.full(CHEM_DIM, np.nan, np.float32),
                 txgnn_a, txgnn_b,

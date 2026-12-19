@@ -4,6 +4,8 @@ import numpy as np
 
 from severity import (
     CHEM_DIM,
+    N_CAT,
+    N_TABULAR,
     TXGNN_DIM,
     SeverityModel,
     _build_name_index,
@@ -146,14 +148,55 @@ class SeverityNameMatchingTests(unittest.TestCase):
 
     def test_missing_chemberta_uses_nan_with_txgnn_only(self):
         model = SeverityModel.__new__(SeverityModel)
+        model.pk_pd_data = {}
         model.chem = {}
         model.txgnn = {"riboflavin": np.zeros(TXGNN_DIM)}
 
         features = model._features("riboflavin", "riboflavin")
 
         self.assertEqual(features.shape, (1813,))
+        self.assertTrue(np.isnan(features[:N_CAT]).all())
+        self.assertTrue(np.equal(features[N_CAT:N_TABULAR], 0).all())
         self.assertTrue(np.isnan(features[21:789]).all())
         self.assertFalse(np.isnan(features[789:]).any())
+
+    def test_extracts_pk_pd_features_from_exact_interaction_template(self):
+        model = SeverityModel.__new__(SeverityModel)
+        model.pk_pd_data = {
+            "* may increase the anticoagulant activities of *.": {
+                "PK": [1, 0, 0, 0, 0],
+                "PD": [0, 1, 0, 0, 0, 0, 0, 0, 0],
+            }
+        }
+
+        category, pk, pd_ = model.find_pk_pd_features(
+            "Warfarin may increase the anticoagulant activities of aspirin",
+            "Warfarin",
+            "aspirin",
+        )
+
+        self.assertTrue(np.isnan(category).all())
+        np.testing.assert_array_equal(pk, [1, 0, 0, 0, 0])
+        np.testing.assert_array_equal(pd_, [0, 1, 0, 0, 0, 0, 0, 0, 0])
+
+    def test_pk_pd_template_fallback_matches_static_subparts(self):
+        model = SeverityModel.__new__(SeverityModel)
+        model.pk_pd_data = {
+            "* may increase the anticoagulant activities of *.": {
+                "PK": [0, 0, 0, 0, 1],
+                "PD": [0, 0, 0, 0, 0, 0, 0, 0, 1],
+            }
+        }
+
+        _, pk, pd_ = model.find_pk_pd_features(
+            "Warfarin may increase the anticoagulant activities of aspirin. "
+            "Additional text.",
+            "Warfarin",
+            "aspirin",
+        )
+
+        np.testing.assert_array_equal(pk, [0, 0, 0, 0, 1])
+        np.testing.assert_array_equal(pd_, [0, 0, 0, 0, 0, 0, 0, 0, 1])
 
 
 if __name__ == "__main__":

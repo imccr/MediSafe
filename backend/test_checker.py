@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
+
 import config
 from checker import InteractionChecker, load_relations, load_template_severity
 
@@ -39,6 +41,45 @@ class CheckerRelationTests(unittest.TestCase):
         severity = load_template_severity(relations)
         self.assertEqual(severity[0], severity[1])
         self.assertNotIn(2, severity)  # no DDInter data for this template
+
+    def test_passes_predicted_interaction_text_to_severity_model(self):
+        class Predictor:
+            def predict_ids(self, pairs):
+                return np.array([[0.9], [0.8]])
+
+        class Catalog:
+            names = {1: "Aspirin", 2: "Warfarin"}
+
+            def get(self, node_id):
+                return {"name": self.names[node_id]}
+
+            @staticmethod
+            def public(drug):
+                return drug
+
+        class Severity:
+            loaded = True
+            call = None
+
+            def predict_detail(self, rel_id, head, tail, interaction_text):
+                self.call = (rel_id, head, tail, interaction_text)
+                return "Moderate", 0.8, "chembert_txgnn"
+
+        severity = Severity()
+        checker = InteractionChecker.__new__(InteractionChecker)
+        checker.predictor = Predictor()
+        checker.catalog = Catalog()
+        checker.severity = severity
+        checker.relations = {0: "#Drug1 may increase the effects of #Drug2"}
+        checker.template_severity = {}
+        checker.known = {}
+
+        checker.check([1, 2])
+
+        self.assertEqual(
+            severity.call,
+            (0, 1, 2, "Aspirin may increase the effects of Warfarin"),
+        )
 
 
 if __name__ == "__main__":

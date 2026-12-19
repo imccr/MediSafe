@@ -26,6 +26,7 @@ SEVERITY_DIR = os.environ.get("MEDISAFE_SEVERITY_DIR", os.path.join(BACKEND_DIR,
 SEVERITY_MODEL = os.path.join(SEVERITY_DIR, "ddi_severity_xgboost.json")
 # DDInter-derived severity per interaction template; fallback when the model has no answer.
 TEMPLATE_SEVERITY = os.path.join(_DATA, "template_severity.json")
+PK_PD_DATA = os.path.join(_DATA, "pk_pd.json")
 SEVERITY_MAPPING_AUDIT = os.path.join(_DATA, "severity_drug_mapping.json")
 
 # Dev preview without the GNN checkpoint: only severity is predicted.

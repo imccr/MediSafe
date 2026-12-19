@@ -119,7 +119,9 @@ class InteractionChecker:
                     break
 
             level, sev_prob, sev_method = (
-                self.severity.predict_detail(rel_id, head, tail)
+                self.severity.predict_detail(
+                    rel_id, head, tail, self._describe(rel_id, head, tail)
+                )
                 if significant else ("Unknown", None, "unknown")
             )
             sev_source = "model"
