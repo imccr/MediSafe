@@ -39,3 +39,7 @@
 ## 2026-12-18
 
 - Severity badges that come from the interaction-type fallback show a `*` and a tooltip explaining it is the typical DDInter severity for that interaction type, not pair-specific.
+
+## 2026-12-19
+
+- Keep embedding-method details in the API only; TxGNN-only severity badges show the plain severity label without an extra marker or technical tooltip.

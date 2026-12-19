@@ -5,6 +5,9 @@ const pct = (x) => `${Math.round(x * 100)}%`
 export default function ResultCard({ r, modelLoaded }) {
   const level = r.severity.level
   const p = r.prediction
+  const severityTitle = r.severity.source === 'template'
+    ? 'Typical DDInter severity for this interaction type, not pair-specific'
+    : undefined
 
   return (
     <tr>
@@ -16,7 +19,7 @@ export default function ResultCard({ r, modelLoaded }) {
       <td data-label="Severity">
         <span
           className={`badge ${level.toLowerCase()}`}
-          title={r.severity.source === 'template' ? 'Typical DDInter severity for this interaction type, not pair-specific' : undefined}
+          title={severityTitle}
         >
           {level}{r.severity.source === 'template' ? '*' : ''}
         </span>
