@@ -49,3 +49,13 @@
 - Re-tracked the small severity files in `models/` so a fresh clone only needs the (gitignored) `.pth` checkpoint.
 
 - The 67 MB checkpoint is now tracked too, so a fresh clone runs in full mode with no manual steps.
+
+## 2026-12-19 (conservative severity name matching)
+
+- Added Unicode, punctuation and case normalization plus matching for known terminal route tags; DrugBank primary names, NLEM names, all catalogue synonyms and reviewed aliases are checked against normalized name-keyed embedding names.
+- Salt/formulation names remain distinct unless explicitly aliased; no fuzzy matches are applied automatically.
+- Preserved every previously working DDInter-ID embedding mapping, then added Lokesh's name-keyed ChemBERTa and TxGNN tables as a fallback for unmatched drugs. Missing ChemBERTa is represented with NaN while TxGNN remains required, matching the supplied reference predictor.
+- Usable severity coverage increased from 1,209/1,744 to 1,721/1,744 graph drugs (69.3% -> 98.7%); in-graph NLEM coverage is 295/297 (99.3%). No model retraining or embedding generation.
+- Added focused tests for normalization, route variants, synonym lookup and look-alike rejection.
+- Added `audit_severity_mapping.py` and generated `data/severity_drug_mapping.json` to record matched embedding names, match method and review status per graph drug.
+- API severity now includes `method`: `chembert_txgnn`, `txgnn_only`, `template` or `unknown`; embedding-method details are not shown in the UI.
