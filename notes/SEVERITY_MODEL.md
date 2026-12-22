@@ -237,6 +237,34 @@ Things worth highlighting:
 
 Health check confirms it's live: `GET /api/health → "severity_model_loaded": true`.
 
+### Two-layer severity: model first, then template fallback (`checker.py`)
+
+A pair can get its severity in **two ways**, tried in order:
+
+1. **XGBoost model** (`source: "model"`) — the real per-pair prediction, using both
+   drugs' ChemBERTa + TxGNN embeddings. Specific to *these two drugs*. Most precise.
+2. **Template fallback** (`source: "template"`) — used when the model returns
+   **"Unknown"** (a drug's embedding is missing — the name-bridge problem). Instead
+   of giving up, the app looks up the GNN's **interaction-type wording** (e.g.
+   "Drug1 may increase the anticoagulant activities of Drug2") in a prebuilt table
+   (`template_severity.json`) that maps each interaction type's text → the severity
+   **DDInter assigns to that *kind* of interaction in general**.
+3. If neither works → **"Unknown"**.
+
+**Model vs template — the key difference:**
+- **Model** = "how severe is *this specific pair*?" (uses the drugs themselves).
+- **Template** = "how severe is *this type* of interaction usually?" (same answer
+  for any pair with that wording). A reasonable approximation when the model can't
+  run on these drugs.
+
+**"DDInter-derived"** = the template's severity values come from DDInter's own
+ratings, grouped by interaction wording to get a typical level per type. Matching
+is **direction-free** (`_norm` strips `#Drug1`/`#Drug2`), so "A increases B's
+activity" and "B increases A's activity" map to the same template entry.
+
+The API's `source` field tells you which layer answered — useful to know whether a
+severity is pair-specific (model) or a type-level approximation (template).
+
 ---
 
 ## 6. Results (graphs we obtained)
